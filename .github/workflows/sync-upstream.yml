@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   sync:
@@ -33,6 +34,7 @@ jobs:
           fetch-depth: 0
 
       - name: Sync from upstream and keep compatibility patch
+        id: upstream
         if: steps.cadence.outputs.run_sync == 'true'
         run: |
           git remote add upstream https://github.com/YouROK/TorrServer.git
@@ -58,3 +60,10 @@ jobs:
             exit 0
           fi
           git push origin HEAD:master
+          echo "updated=true" >> "$GITHUB_OUTPUT"
+
+      - name: Start Docker build for updated master
+        if: steps.upstream.outputs.updated == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run docker_image.yml --ref master --repo "$GITHUB_REPOSITORY"

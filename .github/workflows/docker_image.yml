@@ -1,6 +1,7 @@
 name: Release Docker multi arch
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - master
@@ -46,6 +47,7 @@ jobs:
       - name: Set version
         run: |
           SERVER_VERSION=$(sed -n 's/.*Version = "\([^"]*\)".*/\1/p' server/version/version.go)
+          [[ "$SERVER_VERSION" == MatriX.* ]]
           SERVER_VER="${SERVER_VERSION#MatriX.}"
           if [[ "${{ github.ref }}" == refs/tags/* ]]; then
             TAG="${GITHUB_REF#refs/tags/}"
